@@ -174,7 +174,7 @@ def small_promo():
     rx = 216
     highlights = [
         ("一键生成 · One-Click", "AI 读懂图片，写出标题与描述", C["mint"]),
-        ("PinMate 内置额度 · Built-in Credits", "不用填 API Key，注册送 5 次", C["lavender"]),
+        ("PinMate 内置额度 · Built-in Credits", "不用填 API Key，免费试用 5 次", C["lavender"]),
         ("商品链接 · Product Links", "粘贴商品链接，自动填入", C["sky"]),
         ("自动填入 · Auto-Fill", "内容一键写进 Pinterest", C["mint"]),
     ]
@@ -278,8 +278,8 @@ def large_promo():
          "AI writes SEO titles, descriptions and tags from your image",
          C["mint"]),
         ("PinMate 内置额度 · Built-in Credits",
-         "不用填 API Key，注册即送 5 次",
-         "No API key needed — 5 free credits on signup",
+         "不用填 API Key，免费试用 5 次",
+         "No API key needed — try 5 times for free",
          C["lavender"]),
         ("商品链接 · Product Links",
          "粘贴商品链接，链接与产品标签一起填好",
