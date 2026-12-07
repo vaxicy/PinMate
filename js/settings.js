@@ -894,7 +894,7 @@
     clearInterval(hostedTimer);
     hostedTimer = setInterval(() => {
       if (currentProvider === "hosted") void refreshHostedBalance();
-    }, 15000);
+    }, 5000);
     void refreshHostedBalance();
   }
 

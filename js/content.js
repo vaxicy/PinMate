@@ -2593,7 +2593,15 @@
         window.open(HOSTED_STORE + "?lang=" + (CURRENT_LANG === "zh" ? "zh" : "en"), "_blank", "noopener"));
     }
     void refreshHostedCredits();
-    setInterval(() => { void refreshHostedCredits(); }, 30000);
+    // Poll fast enough that a purchase shows up almost immediately (30s made a
+    // fresh purchase look like "generating created 300 credits"). 5s is cheap:
+    // it is one tiny JSON request and the Worker caches nothing.
+    setInterval(() => { void refreshHostedCredits(); }, 5000);
+    // Coming back from the purchase tab: refresh right away.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void refreshHostedCredits();
+    });
+    window.addEventListener("focus", () => { void refreshHostedCredits(); });
 
     // events
     els.btnGenerate.addEventListener("click", onGenerate);
