@@ -91,9 +91,11 @@ const AI = {
    */
   _beginOp(cfg) {
     try {
-      if (cfg && cfg.provider === "hosted" && !cfg.__opId) {
-        cfg.__opId = (crypto.randomUUID ? crypto.randomUUID()
-          : "op-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+      if (cfg && cfg.provider === "hosted") {
+        // A fresh user action starts unmarked (chargeable). Follow-up calls in
+        // the same action are marked retry by _ensureAltText below.
+        cfg.__opId = "";
+        cfg.__retry = false;
       }
     } catch (_) {}
     return cfg;
@@ -181,7 +183,7 @@ const AI = {
             chrome.storage.local.get(["pmHostedEmail", "pmHostedDevice"], resolve));
           if (st.pmHostedEmail) headers["X-PM-Email"] = st.pmHostedEmail;
           if (st.pmHostedDevice) headers["X-PM-Device"] = st.pmHostedDevice;
-          if (cfg.__opId) headers["X-PM-Op"] = cfg.__opId;
+          if (cfg.__retry) headers["X-PM-Retry"] = "1";
         } catch (_) {}
       }
       try {
@@ -933,6 +935,8 @@ const AI = {
     const hard = this._FIELD_LIMITS.altText;
     const alt = String((content && content.altText) || "").trim();
     if (!alt || alt.length <= hard) return content;
+    // Follow-up calls in the same user action must not be charged again.
+    if (cfg && cfg.provider === "hosted") cfg.__retry = true;
     const r = await this._altTextWithinLimit(cfg, {
       analysis: analysis, lang: lang, imageUrl: imageUrl
     });
