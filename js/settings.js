@@ -76,7 +76,7 @@
     gemini: "https://generativelanguage.googleapis.com/v1beta",
     custom: "",
     ollama: "http://localhost:11434/v1",
-    hosted: "https://pinmate-store.pages.dev/api/generate"
+    hosted: "https://pinmate-store.pages.dev/api"
   };
 
   let cfg = null;          // full config (defaultProvider + providers)

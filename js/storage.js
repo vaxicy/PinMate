@@ -24,7 +24,10 @@ const PROVIDERS = Object.freeze(["siliconflow", "openai", "gemini", "custom", "o
 // block a request, and it deserves a longer timeout (see ai.js).
 const LOOPBACK_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(:\d+)?(\/|$)/i;
 function isLocalEndpoint(provider, apiBase) {
-  return provider === "ollama" || LOOPBACK_RE.test(String(apiBase || ""));
+  // "hosted" is a keyless relay: the same no-key path as a local model server.
+  // (It is not literally local, but it authenticates with a cookie/device header
+  // instead of an API key, which is what this flag actually controls.)
+  return provider === "ollama" || provider === "hosted" || LOOPBACK_RE.test(String(apiBase || ""));
 }
 
 const DEFAULT_PROVIDERS = Object.freeze({
@@ -77,7 +80,7 @@ const DEFAULT_PROVIDERS = Object.freeze({
     apiKeys: ["hosted"],
     activeKeyIndex: 0,
     rotationMode: "manual",
-    apiBase: "https://pinmate-store.pages.dev/api/generate",
+    apiBase: "https://pinmate-store.pages.dev/api",
     model: "hosted",
   },
 });
@@ -251,13 +254,21 @@ const Storage = {
     const activeKeyIndex = (Number.isInteger(slot.activeKeyIndex) && slot.activeKeyIndex >= 0 && slot.activeKeyIndex < apiKeys.length)
       ? slot.activeKeyIndex
       : 0;
+    // Hosted apiBase changed from /api/generate to /api (ai.js appends
+    // "/chat/completions" itself). Migrate old saved slots in place.
+    let apiBase = slot.apiBase || "";
+    if (name === "hosted" && /\/api\/generate\/?$/i.test(apiBase)) {
+      apiBase = apiBase.replace(/\/api\/generate\/?$/i, "/api");
+      slot.apiBase = apiBase;
+      void this.setConfig({ providers: { [name]: slot } });
+    }
     return {
       provider: name,
       apiKeys: apiKeys,
       activeKeyIndex: activeKeyIndex,
       rotationMode: slot.rotationMode === "manual" ? "manual" : "auto",
       apiKey: apiKeys[activeKeyIndex] || "",  // back-compat mirror of active key
-      apiBase: slot.apiBase || "",
+      apiBase,
       model: slot.model || "",
     };
   },

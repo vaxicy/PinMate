@@ -107,8 +107,12 @@ const AI = {
     let keys = Array.isArray(cfg.apiKeys)
       ? cfg.apiKeys.filter((k) => typeof k === "string" && k.trim())
       : [];
-    // A local server authenticates nothing: never let an empty key block it.
+    // A local server / hosted relay authenticates via headers or nothing at all:
+    // never let an empty key block it, and never rotate/cooldown the placeholder.
     if (!keys.length && this._isLocal(cfg)) keys = ["local"];
+    if (this._isLocal(cfg)) {
+      return { keys: keys.slice(0, 1), index: 0, mode: "manual" };
+    }
     let index = 0;
     if (Number.isInteger(cfg.activeKeyIndex) && cfg.activeKeyIndex >= 0 && cfg.activeKeyIndex < keys.length) {
       index = cfg.activeKeyIndex;
@@ -424,7 +428,9 @@ const AI = {
       const idx = (pool.index + i) % pool.keys.length;
       const k = pool.keys[idx];
       const ck = this._cooldownKey(provider, k);
-      if (this._cooldown.has(ck)) continue;
+      // A keyless relay (hosted/local) has no alternate key to fail over to —
+      // a stale cooldown entry from an earlier failed attempt must not block it.
+      if (!this._isLocal(cfg) && this._cooldown.has(ck)) continue;
       try {
         const result = this._isGemini(cfg)
           ? await this._geminiChat(cfg, Object.assign({}, opts, { apiKey: k }))
