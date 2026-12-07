@@ -18,6 +18,13 @@
     ollamaHint: document.getElementById("ollamaHint"),
     hostedHint: document.getElementById("hostedHint"),
     hostedBuy: document.getElementById("hostedBuy"),
+    hostedBuyFirst: document.getElementById("hostedBuyFirst"),
+    hostedEmail: document.getElementById("hostedEmail"),
+    hostedClaim: document.getElementById("hostedClaim"),
+    hostedBalance: document.getElementById("hostedBalance"),
+    hostedBalanceText: document.getElementById("hostedBalanceText"),
+    hostedRefresh: document.getElementById("hostedRefresh"),
+    hostedDaily: document.getElementById("hostedDaily"),
     // Key-pool (multi-key) UI.
     apiKeysList: document.getElementById("apiKeysList"),
     apiKeyAdd: document.getElementById("apiKeyAdd"),
@@ -792,6 +799,105 @@
       total === null ? undefined : { n: String(total) });
   }
 
+  // ---------- hosted account: claim + live balance ----------
+  const HOSTED_API = "https://pinmate-store.pages.dev/api";
+  let hostedTimer = 0;
+
+  async function hostedIdentity() {
+    const st = await new Promise((resolve) =>
+      chrome.storage.local.get(["pmHostedEmail", "pmHostedDevice"], resolve));
+    let email = st.pmHostedEmail || "";
+    try {
+      const c = await new Promise((resolve) => {
+        if (!chrome.cookies || !chrome.cookies.get) return resolve(null);
+        chrome.cookies.get({ url: "https://pinmate-store.pages.dev/", name: "pm_email" }, resolve);
+      });
+      if (c && c.value) email = decodeURIComponent(c.value);
+    } catch (_) {}
+    let device = st.pmHostedDevice;
+    if (!device) {
+      device = "pm-" + crypto.randomUUID().replace(/-/g, "");
+      await new Promise((resolve) => chrome.storage.local.set({ pmHostedDevice: device }, resolve));
+    }
+    if (email && email !== st.pmHostedEmail) {
+      await new Promise((resolve) => chrome.storage.local.set({ pmHostedEmail: email }, resolve));
+    }
+    if (els.hostedEmail && email && !els.hostedEmail.value) els.hostedEmail.value = email;
+    return { email, device };
+  }
+
+  async function refreshHostedBalance() {
+    if (!els.hostedBalance || currentProvider !== "hosted") return;
+    const id = await hostedIdentity();
+    if (!id.email) {
+      els.hostedBalance.style.display = "none";
+      if (els.hostedBuyFirst) els.hostedBuyFirst.style.display = "block";
+      return;
+    }
+    try {
+      const r = await fetch(HOSTED_API + "/credits?email=" + encodeURIComponent(id.email),
+        { cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const d = await r.json();
+      if (!d.ok) return;
+      const parts = [];
+      if (d.credits) parts.push(t("hostedPaid").replace("{n}", String(d.credits)));
+      if (d.signup) parts.push(t("hostedTrial").replace("{n}", String(d.signup)));
+      if (d.daily) parts.push(t("hostedDailyLeft").replace("{n}", String(d.daily)));
+      els.hostedBalanceText.textContent = parts.join(" · ") || t("hostedEmpty");
+      els.hostedBalance.style.display = "block";
+      if (els.hostedBuyFirst) els.hostedBuyFirst.style.display = "none";
+      if (els.hostedDaily) {
+        els.hostedDaily.style.display = (d.signup > 0 || d.daily > 0)
+          ? "none" : "inline-block";
+      }
+    } catch (_) {}
+  }
+
+  async function claimHosted() {
+    const email = (els.hostedEmail ? els.hostedEmail.value : "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showNotice("invalidEmail", "error");
+      return;
+    }
+    const id = await hostedIdentity();
+    try {
+      const r = await fetch(HOSTED_API + "/claim", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, device: id.device }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) throw new Error(d.error || "claim_failed");
+      await new Promise((resolve) =>
+        chrome.storage.local.set({ pmHostedEmail: email }, resolve));
+      // Render the balance from the claim response directly — no extra fetch
+      // that could silently time out and leave the panel hidden.
+      const parts = [];
+      if (d.credits) parts.push(t("hostedPaid").replace("{n}", String(d.credits)));
+      if (d.signup) parts.push(t("hostedTrial").replace("{n}", String(d.signup)));
+      if (d.daily) parts.push(t("hostedDailyLeft").replace("{n}", String(d.daily)));
+      els.hostedBalanceText.textContent = parts.join(" · ") || t("hostedEmpty");
+      els.hostedBalance.style.display = "block";
+      if (els.hostedBuyFirst) els.hostedBuyFirst.style.display = "none";
+      // Trial first: no daily claim button while the 5 signup credits last.
+      if (els.hostedDaily) {
+        els.hostedDaily.style.display = (d.signup > 0 || d.daily > 0)
+          ? "none" : "inline-block";
+      }
+      showNotice("hostedClaimed", "ok");
+    } catch (e) {
+      showNotice("hostedClaimFailed", "error");
+    }
+  }
+
+  function startHostedPolling() {
+    clearInterval(hostedTimer);
+    hostedTimer = setInterval(() => {
+      if (currentProvider === "hosted") void refreshHostedBalance();
+    }, 15000);
+    void refreshHostedBalance();
+  }
+
   async function onTest() {
     if (currentProvider === "hosted") {
       const old = els.btnTest.textContent;
@@ -828,6 +934,7 @@
       els.btnTest.disabled = false;
       els.btnTest.textContent = old;
     }
+    startHostedPolling();
   }
 
   function toggleApiKeyVisibility() {
@@ -950,6 +1057,7 @@
 
     els.langSelect.value = lang;
     els.providerSelect.value = currentProvider;
+    startHostedPolling();
     els.generationLangSelect.value = cfg.generationLang || "en";
     if (els.injectModeSelect) els.injectModeSelect.value = cfg.injectMode || "full";
     if (els.panelDefaultSelect) els.panelDefaultSelect.value = cfg.panelDefaultCollapsed ? "collapsed" : "expanded";
@@ -997,10 +1105,22 @@
         flashSaveButton();
       });
     }
-    if (els.hostedBuy) {
-      els.hostedBuy.addEventListener("click", () =>
-        window.open("https://pinmate-store.pages.dev/?lang=" +
-          (CURRENT_LANG === "zh" ? "zh" : "en"), "_blank", "noopener"));
+    const openStore = () => window.open("https://pinmate-store.pages.dev/?lang=" +
+      (CURRENT_LANG === "zh" ? "zh" : "en"), "_blank", "noopener");
+    if (els.hostedBuy) els.hostedBuy.addEventListener("click", openStore);
+    if (els.hostedBuyFirst) els.hostedBuyFirst.addEventListener("click", openStore);
+    if (els.hostedClaim) els.hostedClaim.addEventListener("click", claimHosted);
+    if (els.hostedRefresh) els.hostedRefresh.addEventListener("click", refreshHostedBalance);
+    if (els.hostedDaily) {
+      els.hostedDaily.addEventListener("click", async () => {
+        // Calling /credits triggers the server-side daily reset; then show it.
+        await refreshHostedBalance();
+      });
+    }
+    if (els.hostedEmail) {
+      els.hostedEmail.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") claimHosted();
+      });
     }
     if (els.tagConflictSelect) {
       els.tagConflictSelect.addEventListener("change", async () => {

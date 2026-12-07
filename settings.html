@@ -149,7 +149,28 @@
            Origin, otherwise every request comes back 403. -->
       <div class="field" id="hostedHint" style="display:none;">
         <div class="hint" data-i18n="hostedHint">Credits are managed by your PinMate account.</div>
-        <button type="button" class="btn btn-primary" id="hostedBuy" style="margin-top:10px;" data-i18n="buyCredits">Buy credits</button>
+
+        <div id="hostedAccount" style="margin-top:10px;">
+          <label for="hostedEmail" data-i18n="hostedEmailLabel">Purchase email</label>
+          <div style="display:flex; gap:6px;">
+            <input class="input" id="hostedEmail" type="email" placeholder="you@example.com"
+                   style="flex:1; min-width:0;" autocomplete="email">
+            <button type="button" class="btn" id="hostedClaim" data-i18n="hostedClaim">Claim</button>
+          </div>
+          <div class="hint" data-i18n="hostedClaimHint" style="margin-top:5px;">Enter the PayPal email you paid with.</div>
+        </div>
+
+        <div id="hostedBalance" style="display:none; margin-top:12px; padding:10px 12px;
+                    border:1px solid var(--border); border-radius:9px; background:#fff;">
+          <div id="hostedBalanceText" style="font-size:12px; line-height:1.6;"></div>
+          <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="hostedRefresh" data-i18n="hostedRefresh">Refresh</button>
+            <button type="button" class="btn" id="hostedDaily" data-i18n="hostedDaily">Claim today's 2 free</button>
+            <button type="button" class="btn btn-primary" id="hostedBuy" data-i18n="buyCredits">Buy credits</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="hostedBuyFirst" style="margin-top:10px;" data-i18n="buyCredits">Buy credits</button>
       </div>
 
       <div class="field" id="ollamaHint" style="display:none;">
