@@ -481,19 +481,19 @@
         </div>
         <div class="pm-card">
           <div class="pm-card-head">
-            <span class="pm-card-title" id="cDesc">Description</span>
-            <button class="pm-insert" id="iDesc">Copy</button>
-          </div>
-          <div class="pm-card-text" id="tDesc"></div>
-          <button class="pm-card-insert" data-i18n="btnInsert" data-insert="iDesc">Insert to Pinterest</button>
-        </div>
-        <div class="pm-card">
-          <div class="pm-card-head">
             <span class="pm-card-title" id="cTags">Tags</span>
             <button class="pm-insert" id="iTags">Copy All</button>
           </div>
           <div class="pm-chips" id="tTags"></div>
           <button class="pm-card-insert" data-i18n="btnInsert" data-insert="iTags">Insert to Pinterest</button>
+        </div>
+        <div class="pm-card">
+          <div class="pm-card-head">
+            <span class="pm-card-title" id="cDesc">Description</span>
+            <button class="pm-insert" id="iDesc">Copy</button>
+          </div>
+          <div class="pm-card-text" id="tDesc"></div>
+          <button class="pm-card-insert" data-i18n="btnInsert" data-insert="iDesc">Insert to Pinterest</button>
         </div>
         <div class="pm-card">
           <div class="pm-card-head">
@@ -799,8 +799,7 @@
         document.getElementById("pmBuy").textContent = lang === "zh" ? "购买次数" : "Buy credits";
       }
       const sb = document.getElementById("pmStatusbar");
-      if (sb) sb.textContent = lang === "zh"
-        ? "内置额度 · 注册送 5 次" : "Built-in credits · 5 free on signup";
+      if (sb) sb.textContent = T[lang].sbResult;
     }
   }
 </script>
