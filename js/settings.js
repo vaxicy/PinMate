@@ -839,16 +839,15 @@
         { cache: "no-store", signal: AbortSignal.timeout(8000) });
       const d = await r.json();
       if (!d.ok) return;
-      const parts = [];
-      if (d.credits) parts.push(t("hostedPaid").replace("{n}", String(d.credits)));
-      if (d.signup) parts.push(t("hostedTrial").replace("{n}", String(d.signup)));
-      if (d.daily) parts.push(t("hostedDailyLeft").replace("{n}", String(d.daily)));
-      els.hostedBalanceText.textContent = parts.join(" · ") || t("hostedEmpty");
+      // One unified balance: trial credits + purchases + daily check-ins all
+      // live in the same number. No more "purchased 300 · trial 5" confusion.
+      const available = Number(d.available != null ? d.available : d.total || 0);
+      els.hostedBalanceText.textContent = t("hostedAvailable").replace("{n}", String(available));
       els.hostedBalance.style.display = "block";
       if (els.hostedBuyFirst) els.hostedBuyFirst.style.display = "none";
+      // Daily check-in only after the 5 trial credits are used up.
       if (els.hostedDaily) {
-        els.hostedDaily.style.display = (d.signup > 0 || d.daily > 0)
-          ? "none" : "inline-block";
+        els.hostedDaily.style.display = d.canDaily ? "inline-block" : "none";
       }
     } catch (_) {}
   }
@@ -872,18 +871,11 @@
         chrome.storage.local.set({ pmHostedEmail: email }, resolve));
       // Render the balance from the claim response directly — no extra fetch
       // that could silently time out and leave the panel hidden.
-      const parts = [];
-      if (d.credits) parts.push(t("hostedPaid").replace("{n}", String(d.credits)));
-      if (d.signup) parts.push(t("hostedTrial").replace("{n}", String(d.signup)));
-      if (d.daily) parts.push(t("hostedDailyLeft").replace("{n}", String(d.daily)));
-      els.hostedBalanceText.textContent = parts.join(" · ") || t("hostedEmpty");
+      const available = Number(d.available != null ? d.available : d.total || 0);
+      els.hostedBalanceText.textContent = t("hostedAvailable").replace("{n}", String(available));
       els.hostedBalance.style.display = "block";
       if (els.hostedBuyFirst) els.hostedBuyFirst.style.display = "none";
-      // Trial first: no daily claim button while the 5 signup credits last.
-      if (els.hostedDaily) {
-        els.hostedDaily.style.display = (d.signup > 0 || d.daily > 0)
-          ? "none" : "inline-block";
-      }
+      if (els.hostedDaily) els.hostedDaily.style.display = d.canDaily ? "inline-block" : "none";
       showNotice("hostedClaimed", "ok");
     } catch (e) {
       showNotice("hostedClaimFailed", "error");
@@ -1120,7 +1112,20 @@
     if (els.hostedRefresh) els.hostedRefresh.addEventListener("click", refreshHostedBalance);
     if (els.hostedDaily) {
       els.hostedDaily.addEventListener("click", async () => {
-        // Calling /credits triggers the server-side daily reset; then show it.
+        const id = await hostedIdentity();
+        try {
+          const r = await fetch(HOSTED_API + "/daily", {
+            method: "POST",
+            headers: { "Content-Type": "application/json",
+              "X-PM-Email": id.email || "", "X-PM-Device": id.device || "" },
+            signal: AbortSignal.timeout(10000),
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.reason || "daily_failed");
+          showNotice("hostedDailyClaimed", "ok");
+        } catch (e) {
+          showNotice("hostedDailyFailed", "error");
+        }
         await refreshHostedBalance();
       });
     }
