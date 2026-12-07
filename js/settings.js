@@ -17,6 +17,7 @@
     apiKeysField: document.getElementById("apiKeysField"),
     ollamaHint: document.getElementById("ollamaHint"),
     hostedHint: document.getElementById("hostedHint"),
+    hostedBuy: document.getElementById("hostedBuy"),
     // Key-pool (multi-key) UI.
     apiKeysList: document.getElementById("apiKeysList"),
     apiKeyAdd: document.getElementById("apiKeyAdd"),
@@ -765,7 +766,42 @@
     flashSaveButton();
   }
 
+  // Hosted mode has no API key and no /models endpoint: "Test Connection" just
+  // checks that the PinMate relay is reachable (its public config endpoint).
+  async function testHosted() {
+    const url = "https://pinmate-store.pages.dev/api/config";
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error("hosted_unreachable");
+    setConn(true);
+    const total = await (async () => {
+      try {
+        const st = await new Promise((resolve) =>
+          chrome.storage.local.get(["pmHostedEmail", "pmHostedDevice"], resolve));
+        const qs = new URLSearchParams();
+        if (st.pmHostedEmail) qs.set("email", st.pmHostedEmail);
+        if (st.pmHostedDevice) qs.set("device", st.pmHostedDevice);
+        if (!qs.toString()) return null;
+        const r = await fetch("https://pinmate-store.pages.dev/api/credits?" + qs.toString(),
+          { cache: "no-store", signal: AbortSignal.timeout(10000) });
+        const j = await r.json();
+        return j && j.ok ? j.total : null;
+      } catch (_) { return null; }
+    })();
+    showNotice(total === null ? "statusConnected" : "hostedConnectedCredits", "ok",
+      total === null ? undefined : { n: String(total) });
+  }
+
   async function onTest() {
+    if (currentProvider === "hosted") {
+      const old = els.btnTest.textContent;
+      els.btnTest.disabled = true;
+      els.btnTest.textContent = t("testing");
+      try { await testHosted(); }
+      catch (err) { setConn(false); showNotice("statusNotConnected", "error"); }
+      finally { els.btnTest.disabled = false; els.btnTest.textContent = old; }
+      return;
+    }
     const form = readForm();
     const slot = Object.assign({}, form.providers[currentProvider], { provider: currentProvider });
     if (!slot.apiKey && !Storage.isLocalEndpoint(currentProvider, slot.apiBase)) {
@@ -960,6 +996,10 @@
         cfg = await Storage.setConfig({ fillMode: els.fillModeSelect.value === "append" ? "append" : "replace" });
         flashSaveButton();
       });
+    }
+    if (els.hostedBuy) {
+      els.hostedBuy.addEventListener("click", () =>
+        window.open("https://pinmate-store.pages.dev/", "_blank", "noopener"));
     }
     if (els.tagConflictSelect) {
       els.tagConflictSelect.addEventListener("change", async () => {
