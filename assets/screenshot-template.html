@@ -508,6 +508,14 @@
         <button class="pm-btn-fillall" id="btnFillAll">Fill All</button>
         <button class="pm-btn-clear" id="btnClear">Clear</button>
       </div>
+      <div class="pm-credits" id="pmCredits" style="display:none; margin:0 12px 6px; padding:7px 10px;
+           border-radius:9px; background:#fff2f4; border:1px solid var(--pin-border);
+           align-items:center; justify-content:space-between; gap:8px;
+           font-size:11px; color:var(--pin-gray);">
+        <span id="pmCreditsText">Available: 305 credits</span>
+        <button type="button" id="pmBuy" style="border:none; border-radius:7px; padding:5px 9px;
+                background:var(--pin-red); color:#fff; font-size:11px; font-weight:700; cursor:pointer;">Buy credits</button>
+      </div>
       <div class="pm-footer">
         <span class="pm-settings-link">⚙ Settings</span>
         <div class="pm-lang" id="pmLang">
@@ -781,6 +789,18 @@
       document.getElementById("changesStored").style.display = "flex";
     } else {
       document.getElementById("pmStatusbar").textContent = T[lang].sbResult;
+    }
+    if (page === "credits") {
+      const bar = document.getElementById("pmCredits");
+      if (bar) {
+        bar.style.display = "flex";
+        document.getElementById("pmCreditsText").textContent = lang === "zh"
+          ? "可用次数：305" : "Available: 305 credits";
+        document.getElementById("pmBuy").textContent = lang === "zh" ? "购买次数" : "Buy credits";
+      }
+      const sb = document.getElementById("pmStatusbar");
+      if (sb) sb.textContent = lang === "zh"
+        ? "内置额度 · 注册送 5 次" : "Built-in credits · 5 free on signup";
     }
   }
 </script>

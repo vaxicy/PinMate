@@ -33,10 +33,12 @@ SHOTS = [
     ("zh", "result",       "screenshot-2-result.png"),
     ("zh", "filled",       "screenshot-3-filled.png"),
     ("zh", "product-link", "screenshot-4-product-link.png"),
+    ("zh", "credits",      "screenshot-5-built-in-credits.png"),
     ("en", "settings",     "screenshot-1-settings.png"),
     ("en", "result",       "screenshot-2-result.png"),
     ("en", "filled",       "screenshot-3-filled.png"),
     ("en", "product-link", "screenshot-4-product-link.png"),
+    ("en", "credits",      "screenshot-5-built-in-credits.png"),
 ]
 
 

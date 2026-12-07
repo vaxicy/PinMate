@@ -174,20 +174,21 @@ def small_promo():
     rx = 216
     highlights = [
         ("一键生成 · One-Click", "AI 读懂图片，写出标题与描述", C["mint"]),
-        ("商品链接 · Product Links", "粘贴商品链接，自动填入", C["lavender"]),
-        ("自动填入 · Auto-Fill", "内容一键写进 Pinterest", C["sky"]),
+        ("PinMate 内置额度 · Built-in Credits", "不用填 API Key，注册送 5 次", C["lavender"]),
+        ("商品链接 · Product Links", "粘贴商品链接，自动填入", C["sky"]),
+        ("自动填入 · Auto-Fill", "内容一键写进 Pinterest", C["mint"]),
     ]
-    fy0 = 52
-    fh = 56
-    fgap = 8
+    fy0 = 48
+    fh = 45
+    fgap = 6
     for i, (title, desc, color) in enumerate(highlights):
         fy = fy0 + i * (fh + fgap)
         rounded_rect(d, (rx, fy, W - 12, fy + fh), radius=9,
                      fill=C["surface"], outline=C["border"], width=1)
-        d.ellipse((rx + 10, fy + 20, rx + 26, fy + 36), fill=color,
+        d.ellipse((rx + 10, fy + 15, rx + 26, fy + 31), fill=color,
                   outline=C["text"], width=1)
-        text(d, (rx + 34, fy + 8), title, f=font_cjk(11, bold=True))
-        text(d, (rx + 34, fy + 29), desc, fill=C["sub"], f=FC["micro"])
+        text(d, (rx + 34, fy + 5), title, f=font_cjk(10, bold=True))
+        text(d, (rx + 34, fy + 24), desc, fill=C["sub"], f=FC["micro"])
 
     # ── Bottom CTA (full width) — bilingual, centered ──
     # 252 + 16 = 268 → 12px bottom safe margin on a 280px canvas.
@@ -269,35 +270,39 @@ def large_promo():
              fill="white", f=font_en(11, bold=True), anchor="mm")
         card_y += ch + cgap
 
-    # ── Col 2: 3 bilingual highlights ──
+    # ── Col 2: 4 bilingual highlights ──
     cx = 450
     highlights = [
         ("一键生成 · One-Click Generation",
          "AI 读懂图片，写出 SEO 标题、描述与标签",
          "AI writes SEO titles, descriptions and tags from your image",
          C["mint"]),
+        ("PinMate 内置额度 · Built-in Credits",
+         "不用填 API Key，注册即送 5 次",
+         "No API key needed — 5 free credits on signup",
+         C["lavender"]),
         ("商品链接 · Product Links",
          "粘贴商品链接，链接与产品标签一起填好",
          "Paste a product link — the link and product tag fill themselves",
-         C["lavender"]),
+         C["sky"]),
         ("中英双语 · Bilingual",
          "界面与生成内容随时切换语言",
          "Switch the interface and the generated text any time",
-         C["sky"]),
+         C["mint"]),
     ]
-    item_h = 96
-    item_gap = 10
-    fy0 = 176
+    item_h = 74
+    item_gap = 8
+    fy0 = 170
     for i, (title, cn_desc, en_desc, color) in enumerate(highlights):
         fy = fy0 + i * (item_h + item_gap)
         rounded_rect(d, (cx, fy, cx + 480, fy + item_h), radius=10,
                      fill=C["surface"], outline=C["border"], width=1)
         d.rectangle((cx, fy + 4, cx + 5, fy + item_h - 4), fill=color)
-        d.ellipse((cx + 16, fy + 20, cx + 44, fy + 48), fill=color,
+        d.ellipse((cx + 16, fy + 22, cx + 40, fy + 46), fill=color,
                   outline=C["text"], width=1)
-        text(d, (cx + 58, fy + 14), title, f=font_cjk(15, bold=True))
-        text(d, (cx + 58, fy + 44), cn_desc, fill=C["text"], f=FC["small"])
-        text(d, (cx + 58, fy + 64), en_desc, fill=C["sub"], f=font_en(10))
+        text(d, (cx + 52, fy + 8), title, f=font_cjk(14, bold=True))
+        text(d, (cx + 52, fy + 32), cn_desc, fill=C["text"], f=FC["small"])
+        text(d, (cx + 52, fy + 52), en_desc, fill=C["sub"], f=font_en(10))
 
     # ── Col 3: CTA box (bilingual) ──
     rx = 960
