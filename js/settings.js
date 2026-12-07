@@ -409,6 +409,7 @@
       panelDefaultCollapsed: els.panelDefaultSelect ? els.panelDefaultSelect.value === "collapsed" : false,
       productLinkEnabled: !!els.productLinkEnabled.checked,
       autoFill: !!els.autoFill.checked,
+      autoFillSet: true, // the user has an explicit choice — don't auto-migrate
       fillMode: (els.fillModeSelect && els.fillModeSelect.value === "append") ? "append" : "replace",
       tagConflictMode: (els.tagConflictSelect && ["replace", "add"].includes(els.tagConflictSelect.value))
         ? els.tagConflictSelect.value : "ask",
@@ -978,7 +979,7 @@
   function autoSaveAutoFill() {
     clearTimeout(_saveTimer);
     _saveTimer = setTimeout(async () => {
-      cfg = await Storage.setConfig({ autoFill: !!els.autoFill.checked });
+      cfg = await Storage.setConfig({ autoFill: !!els.autoFill.checked, autoFillSet: true });
       flashSaveButton();
     }, 200);
   }

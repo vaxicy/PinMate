@@ -90,7 +90,7 @@ const DEFAULT_CONFIG = Object.freeze({
   generationLang: "en",
   panelDefaultCollapsed: false, // panel state right after a page load: true = collapsed ("+"), false = expanded
   injectMode: "full", // "full" = show panel on all pinterest pages; "createOnly" = only on Create Pin pages
-  autoFill: false, // after a successful generate, write the result into the Pinterest form right away (skips "Fill All")
+  autoFill: true, // after a successful generate, write the result into the Pinterest form right away (default on: users expect generated copy to appear in the form)
   fillMode: "replace", // "replace" the field's content or "append" to it when filling again
   tagConflictMode: "ask", // when a product tag already exists: "ask" | "replace" | "add"
   productLinkEnabled: false, // show the per-image product-link card in the panel
@@ -206,6 +206,14 @@ const Storage = {
         next.panelDefaultCollapsed = stored.panelCollapsed;
       }
       delete next.panelCollapsed;
+      // One-time migration: auto-fill is now ON by default. Users who never
+      // touched the toggle had `false` stored from the old default; turn it on
+      // for them once. Users who explicitly switched it OFF keep their choice
+      // (tracked by the `autoFillSet` marker written by settings.js).
+      if (next.autoFill === false && !stored.autoFillSet) {
+        next.autoFill = true;
+        try { await chrome.storage.local.set({ pinmate_config: next }); } catch (_) {}
+      }
       next.defaultProvider = stored.defaultProvider || "siliconflow";
       next.providers = _deepMergeProviders(stored.providers);
       return next;
