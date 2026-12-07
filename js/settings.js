@@ -999,7 +999,8 @@
     }
     if (els.hostedBuy) {
       els.hostedBuy.addEventListener("click", () =>
-        window.open("https://pinmate-store.pages.dev/", "_blank", "noopener"));
+        window.open("https://pinmate-store.pages.dev/?lang=" +
+          (CURRENT_LANG === "zh" ? "zh" : "en"), "_blank", "noopener"));
     }
     if (els.tagConflictSelect) {
       els.tagConflictSelect.addEventListener("change", async () => {

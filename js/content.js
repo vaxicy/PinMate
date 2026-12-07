@@ -2589,7 +2589,8 @@
       } catch (_) {}
     }
     if (els.buyCredits) {
-      els.buyCredits.addEventListener("click", () => window.open(HOSTED_STORE, "_blank", "noopener"));
+      els.buyCredits.addEventListener("click", () =>
+        window.open(HOSTED_STORE + "?lang=" + (CURRENT_LANG === "zh" ? "zh" : "en"), "_blank", "noopener"));
     }
     void refreshHostedCredits();
     setInterval(() => { void refreshHostedCredits(); }, 30000);
