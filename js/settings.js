@@ -896,6 +896,13 @@
       if (currentProvider === "hosted") void refreshHostedBalance();
     }, 5000);
     void refreshHostedBalance();
+    // Coming back from the purchase tab / switching windows: re-read at once.
+    window.addEventListener("focus", () => {
+      if (currentProvider === "hosted") void refreshHostedBalance();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && currentProvider === "hosted") void refreshHostedBalance();
+    });
   }
 
   async function onTest() {

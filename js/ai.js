@@ -83,6 +83,22 @@ const AI = {
       : (cfg && cfg.provider) === "ollama";
   },
 
+  /**
+   * Tag the provider config with a fresh operation id. One user action ("one
+   * click of Generate") fires several AI calls (main pass + an alt-text retry
+   * when the draft overflows the limit); the relay charges the op once and
+   * answers the retries free of charge.
+   */
+  _beginOp(cfg) {
+    try {
+      if (cfg && cfg.provider === "hosted" && !cfg.__opId) {
+        cfg.__opId = (crypto.randomUUID ? crypto.randomUUID()
+          : "op-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10));
+      }
+    } catch (_) {}
+    return cfg;
+  },
+
   _normalizeBase(input, provider) {
     let b = (input || "").trim().replace(/\/+$/, "");
     // Default fallback is for the most common provider (siliconflow) since the
@@ -165,6 +181,7 @@ const AI = {
             chrome.storage.local.get(["pmHostedEmail", "pmHostedDevice"], resolve));
           if (st.pmHostedEmail) headers["X-PM-Email"] = st.pmHostedEmail;
           if (st.pmHostedDevice) headers["X-PM-Device"] = st.pmHostedDevice;
+          if (cfg.__opId) headers["X-PM-Op"] = cfg.__opId;
         } catch (_) {}
       }
       try {
@@ -537,6 +554,7 @@ const AI = {
 
   /** Analyze the Pinterest image with a vision model. Returns a structured object. */
   async analyzeImage(cfg, { imageUrl, pageText = "", lang = "en" }) {
+    this._beginOp(cfg); // one click = one charge, retries included
     const isZh = lang === "zh";
     const langLabel = isZh ? "Chinese (简体中文)" : "English";
     const sys = isZh
@@ -699,6 +717,7 @@ const AI = {
    * One-shot: analyze the image AND write title/description in a single call.
    */
   async generateDirect(cfg, { imageUrl, pageText = "", lang = "en" }) {
+    this._beginOp(cfg); // one click = one charge, retries included
     const isZh = lang === "zh";
     const sys = isZh
       ? "你是一名 Pinterest SEO 文案专家。请直接基于图片生成高点击率、利于搜索的标题与描述。只返回严格 JSON，不要使用 markdown 代码块。所有文本必须用中文。"
@@ -923,6 +942,7 @@ const AI = {
   },
 
   async generateSingle(cfg, { analysis, lang = "en", field, imageUrl }) {
+    this._beginOp(cfg); // one click = one charge, retries included
     // altText: regenerate until it fits instead of truncating on the first miss.
     if (field === "altText") {
       const r = await this._altTextWithinLimit(cfg, {
