@@ -1,0 +1,24 @@
+name = "pinmate-store"
+compatibility_date = "2026-12-01"
+
+# Cloudflare Pages: static site directory + functions/ auto-detected
+pages_build_output_dir = "store"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pinmate-store"
+database_id = "f6e49cb6-5535-4d42-aaf3-292a33d48102"
+
+[vars]
+SILICONFLOW_BASE = "https://api.siliconflow.cn/v1"
+SILICONFLOW_VISION_MODEL = "Qwen/Qwen3-Omni-30B-A3B-Captioner"
+SILICONFLOW_TEXT_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+PAYPAL_CURRENCY = "USD"
+PAYPAL_MODE = "live"
+STORE_ORIGIN = "https://pinmate-store.pages.dev"
+MAX_DAILY_COST_CNY = "20"
+RATE_LIMIT_PER_MIN = "20"
+IMAGE_MAX_EDGE = "896"
+
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   SILICONFLOW_API_KEY, PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID

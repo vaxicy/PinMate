@@ -1,0 +1,12 @@
+{
+  "name": "pinmate-store",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy store --project-name pinmate-store"
+  },
+  "devDependencies": {
+    "wrangler": "^4.125.0"
+  }
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinMate</title>
+<style>
+  :root { --p:#E60023; --bg:#fff7f8; --ink:#1f1f24; --sub:#6b6b73; --border:#f0dfe1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font-family:"Microsoft YaHei UI",-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:680px; margin:0 auto; padding:32px 18px 48px; }
+  .langbar { display:flex; justify-content:flex-end; gap:6px; margin-bottom:10px; }
+  .langbar button { border:1px solid var(--border); background:#fff; color:var(--sub);
+                    border-radius:7px; padding:5px 11px; font-size:11px; font-weight:700; cursor:pointer; }
+  .langbar button.active { border-color:var(--p); color:var(--p); background:#fff2f4; }
+  h1 { font-size:22px; margin:0 0 6px; text-align:center; }
+  .sub { text-align:center; color:var(--sub); font-size:13px; line-height:1.6; margin-bottom:22px; }
+  .card { background:#fff; border:1px solid var(--border); border-radius:14px;
+          padding:18px; box-shadow:0 8px 26px rgba(230,0,35,.08); }
+  label { display:block; font-size:12px; font-weight:700; margin-bottom:6px; }
+  #email { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px;
+           font-size:14px; outline:none; margin-bottom:16px; }
+  #email:focus { border-color:var(--p); }
+  .packs { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:18px; }
+  .pack { border:1.5px solid var(--border); border-radius:11px; padding:16px 12px; cursor:pointer;
+          text-align:center; transition:.15s; }
+  .pack:hover { border-color:#f5b3bd; }
+  .pack.sel { border-color:var(--p); background:#fff2f4; }
+  .pack .n { font-size:18px; font-weight:800; }
+  .pack .p { font-size:13px; color:var(--p); font-weight:800; margin-top:3px; }
+  #buy { width:100%; padding:12px; border:none; border-radius:10px; background:var(--p);
+         color:#fff; font-size:15px; font-weight:800; cursor:pointer; }
+  #buy:disabled { opacity:.6; cursor:wait; }
+  .note { font-size:11.5px; color:var(--sub); line-height:1.7; margin-top:16px; }
+  .ok, .err { display:none; border-radius:10px; padding:12px; font-size:13px; margin-top:14px; }
+  .ok { background:#eafaf0; color:#137333; }
+  .err { background:#fdecec; color:#b3141c; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="langbar">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="zh">中文</button>
+  </div>
+  <h1 id="t-title"></h1>
+  <div class="sub" id="t-sub"></div>
+  <div class="card">
+    <label for="email" id="t-email-label"></label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <div class="packs" id="packs"></div>
+    <button id="buy" type="button"></button>
+    <div class="note" id="t-note"></div>
+    <div class="ok" id="ok"></div>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+<script>
+// Page i18n — one language at a time, chosen by ?lang= (sent by the extension),
+// then remembered in localStorage, then defaulted to Chinese.
+const I18N = {
+  zh: {
+    title: 'PinMate 次数充值',
+    sub: '一次购买，随时生成 —— 无需 API Key，无需包月。<br>付款后次数立即到账，回到 Pinterest 刷新面板即可看到。',
+    emailLabel: 'PayPal 邮箱 / Email',
+    times: '次',
+    buy: '使用 PayPal 购买 →',
+    buying: '正在前往 PayPal…',
+    confirming: '正在确认付款…',
+    note: '你的邮箱只用于把购买的次数记到你的账户；PinMate 不会出售或分享它。<br>次数永久有效，已使用的次数不支持退款。',
+    success: '到账成功！剩余 {n} 次，回到 Pinterest 刷新面板即可。',
+    buyMore: '继续购买次数',
+    badEmail: '请填写有效邮箱',
+    confirmFail: '付款已收到，但确认失败：{msg}。请刷新本页或联系支持。',
+    orderFail: '无法开始结账：{msg}',
+    notConfigured: '支付服务尚未配置完成。',
+  },
+  en: {
+    title: 'PinMate Credits',
+    sub: 'Buy once, generate anytime — no API key, no monthly fee.<br>Credits are added instantly; refresh the panel on Pinterest to see them.',
+    emailLabel: 'PayPal email',
+    times: 'credits',
+    buy: 'Buy with PayPal →',
+    buying: 'Redirecting to PayPal…',
+    confirming: 'Confirming your payment…',
+    note: 'Your email is only used to attach the credits to your account. PinMate never sells or shares it.<br>Credits never expire. Already-used credits are non-refundable.',
+    success: 'Credited — {n} credits left. Refresh the panel on Pinterest to see them.',
+    buyMore: 'Buy more credits',
+    badEmail: 'Enter a valid email address',
+    confirmFail: 'Payment received but confirmation failed: {msg}. Please refresh this page or contact support.',
+    orderFail: 'Could not start checkout: {msg}',
+    notConfigured: 'Payments are not configured yet.',
+  },
+};
+
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const fromUrl = (params.get('lang') || '').toLowerCase();
+  let lang = fromUrl.startsWith('zh') ? 'zh' : fromUrl === 'en' ? 'en'
+    : (localStorage.getItem('pmStoreLang') === 'en' ? 'en' : 'zh');
+  const L = () => I18N[lang];
+  const setLang = (next) => {
+    lang = next === 'en' ? 'en' : 'zh';
+    localStorage.setItem('pmStoreLang', lang);
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('.langbar button').forEach(b =>
+      b.classList.toggle('active', b.dataset.lang === lang));
+    $('t-title').textContent = L().title;
+    $('t-sub').innerHTML = L().sub;
+    $('t-email-label').textContent = L().emailLabel;
+    $('t-note').innerHTML = L().note;
+    $('buy').textContent = L().buy;
+    renderPacks();
+    // keep the URL param so a refresh / PayPal return keeps the language
+    const u = new URL(location.href);
+    u.searchParams.set('lang', lang);
+    history.replaceState(null, '', u.toString());
+  };
+  document.querySelectorAll('.langbar button').forEach(b =>
+    b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  const cfg = await (await fetch('/api/config')).json();
+  const cookie = document.cookie.split('; ').find(x => x.startsWith('pm_email='));
+  if (cookie) $('email').value = decodeURIComponent(cookie.split('=')[1]);
+
+  let selected = cfg.packs && cfg.packs[0] ? cfg.packs[0].id : 'pm300';
+  function renderPacks() {
+    $('packs').innerHTML = cfg.packs.map(p =>
+      '<div class="pack' + (p.id === selected ? ' sel' : '') + '" data-id="' + p.id + '">' +
+        '<div class="n">' + p.credits + ' ' + L().times + '</div>' +
+        '<div class="p">$' + p.usd.toFixed(2) + '</div>' +
+      '</div>').join('');
+    $('packs').querySelectorAll('.pack').forEach(el =>
+      el.onclick = () => { selected = el.dataset.id; renderPacks(); });
+  }
+  setLang(lang);
+
+  function showErr(msg) { $('err').textContent = msg; $('err').style.display = 'block'; }
+  function showOk(msg) { $('ok').textContent = msg; $('ok').style.display = 'block'; }
+
+  // PayPal returns here after payment with ?token=ORDER_ID in the URL.
+  const token = params.get('token');
+  if (token) {
+    $('buy').disabled = true;
+    $('buy').textContent = L().confirming;
+    try {
+      const r = await fetch('/api/capture', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ orderId: token }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'capture_failed');
+      showOk(L().success.replace('{n}', String(d.total)));
+      $('buy').textContent = L().buyMore;
+      $('buy').disabled = false;
+    } catch (e) {
+      showErr(L().confirmFail.replace('{msg}', e.message));
+      $('buy').disabled = false;
+    }
+  }
+
+  // One order per click, ever. Without this a double click (or a slow PayPal
+  // page) minted a second PayPal order — the user paid once but got charged
+  // twice (2026-12-07). The flag survives reloads for a minute.
+  const LOCK_KEY = 'pmBuyLock';
+  let submitting = false;
+  if (sessionStorage.getItem(LOCK_KEY)) {
+    submitting = true;
+    $('buy').disabled = true;
+    $('buy').textContent = L().buying;
+    // A stale lock (crashed tab) must not brick the button forever.
+    setTimeout(() => {
+      if (sessionStorage.getItem(LOCK_KEY)) return;
+      submitting = false; $('buy').disabled = false; $('buy').textContent = L().buy;
+    }, 60000);
+  }
+
+  $('buy').onclick = async () => {
+    if (submitting) return;                   // hard guard against double clicks
+    const email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr(L().badEmail);
+    submitting = true;
+    sessionStorage.setItem(LOCK_KEY, String(Date.now()));
+    $('buy').disabled = true;
+    $('buy').textContent = L().buying;
+    try {
+      const r = await fetch('/api/order', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email, packId: selected }) });
+      const d = await r.json();
+      if (!r.ok || !d.approveUrl) throw new Error(d.error || 'order_failed');
+      location.href = d.approveUrl;
+      return;                                  // keep the lock: we are leaving
+    } catch (e) {
+      submitting = false;
+      sessionStorage.removeItem(LOCK_KEY);
+      showErr(L().orderFail.replace('{msg}', e.message));
+      $('buy').disabled = false;
+      $('buy').textContent = L().buy;
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,31 +1,31 @@
-=== 中文摘要（软件包中的摘要 / Summary，来自 _locales/zh_CN/messages.json）===
+=== 中文摘要（软件包中的摘要 / Summary）===
 
 一键生成 Pinterest 标题、描述、话题标签与替代文本；商品链接可开启粘贴即自动填入，并可自动勾选 Affiliate 声明。
 
 === 中文详细说明 ===
 
-PinMate 是给 Pinterest 创作者的 AI 助手：上传一张 Pin 图片，AI 读懂画面后写出标题、描述、话题标签与替代文本，一键填入发布表单。
+PinMate 是 Pinterest 创作者的 AI 助手：上传图片，AI 读懂画面后写出标题、描述、话题标签与替代文本，一键填入发布表单。
 
 • 看图写文案，一键填入标题、描述、标签、替代文本
-• 商品链接一键填入：可自动勾选 Affiliate 声明；已有产品时可一键替换或新增
-• 可选自动打开「稍后发布」，每张 Pin 默认进入定时发布
-• 云端与本地模型都能用 —— 用本地模型时图片不出本机
-• 中英双语，内置使用教程；密钥与设置只保存在你自己的浏览器里
+• 商品链接一键填入，Affiliate 声明可自动勾选，已有产品可替换或新增
+• 可选「稍后发布」；本地模型与云端模型都能用
+• PinMate 内置额度：免费试用 5 次，不用填 API Key
+• 中英双语，内置教程；密钥与设置只保存在你自己的浏览器
 
-在设置中填入自己的 API 密钥（或选择本地模型）即可开始。
+在设置里填自己的 API Key、选本地模型，或直接用内置额度开始。
 
-=== English Summary (from _locales/en/messages.json) ===
+=== English Summary ===
 
 One-click Pinterest titles, descriptions, tags and alt text — optional product-link auto-fill, affiliate disclosure included.
 
-=== English Detailed Description ===
+=== English description ===
 
 PinMate is an AI assistant for Pinterest creators: upload a Pin image and it writes the title, description, topic tags and alt text — filled into the publish form in one click.
 
-• Written from the image, not a template
-• Product links in one click — optional affiliate disclosure, and a Replace / Add choice when a tag already exists
-• Optionally switches on "Publish at a later date" for every Pin
-• Cloud or local models — with a local model your images never leave your machine
+• Written from the image — not a template
+• Product links in one click, with optional affiliate disclosure and a Replace / Add choice
+• Optional "Publish at a later date"; cloud and local models both supported
+• PinMate Built-in Credits: try 5 times free, no API key needed
 • English & Chinese UI, built-in guide; keys and settings stay in your browser
 
-Add your own API key (or pick a local model) in Settings to start.
+Add your own API key, pick a local model, or just use Built-in Credits to start.
