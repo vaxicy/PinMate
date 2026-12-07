@@ -16,6 +16,7 @@
     apiBase: document.getElementById("apiBase"),
     apiKeysField: document.getElementById("apiKeysField"),
     ollamaHint: document.getElementById("ollamaHint"),
+    hostedHint: document.getElementById("hostedHint"),
     // Key-pool (multi-key) UI.
     apiKeysList: document.getElementById("apiKeysList"),
     apiKeyAdd: document.getElementById("apiKeyAdd"),
@@ -66,7 +67,8 @@
     openai: "https://api.openai.com/v1",
     gemini: "https://generativelanguage.googleapis.com/v1beta",
     custom: "",
-    ollama: "http://localhost:11434/v1"
+    ollama: "http://localhost:11434/v1",
+    hosted: "https://pinmate-store.pages.dev/api/generate"
   };
 
   let cfg = null;          // full config (defaultProvider + providers)
@@ -470,10 +472,11 @@
       els.apiBase.value = PROVIDER_BASE[currentProvider] || "";
     }
     // A local server needs no key: hide the whole key pool and show the setup card.
-    const isLocal = currentProvider === "ollama";
-    els.apiBaseField.style.display = (currentProvider === "custom" || isLocal) ? "block" : "none";
+    const isLocal = currentProvider === "ollama" || currentProvider === "hosted";
+    els.apiBaseField.style.display = (currentProvider === "custom" || currentProvider === "ollama") ? "block" : "none";
     if (els.apiKeysField) els.apiKeysField.style.display = isLocal ? "none" : "block";
-    if (els.ollamaHint) els.ollamaHint.style.display = isLocal ? "block" : "none";
+    if (els.ollamaHint) els.ollamaHint.style.display = (currentProvider === "ollama") ? "block" : "none";
+    if (els.hostedHint) els.hostedHint.style.display = (currentProvider === "hosted") ? "block" : "none";
     renderModelSelect(currentProvider, slot.model || "");
     flashSaveButton();
   }

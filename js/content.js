@@ -2514,6 +2514,10 @@
 
         <div class="pm-placeholder" id="pm-placeholder" data-i18n="resultPlaceholder"></div>
       </div>
+      <div class="pm-credits" id="pm-credits" style="display:none;">
+        <span id="pm-credits-text"></span>
+        <button type="button" id="pm-buy" data-i18n="buyCredits"></button>
+      </div>
       <div class="pm-footer">
         <button class="pm-btn pm-btn-ghost" id="pm-settings" data-i18n="settings"></button>
         <div class="pm-lang">
@@ -2554,8 +2558,41 @@
       plinkClear: panel.querySelector("#pm-plink-clear"),
       plinkAll: panel.querySelector("#pm-plink-all"),
       plinkFill: panel.querySelector("#pm-plink-fill"),
-      plinkProduct: panel.querySelector("#pm-plink-product")
+      plinkProduct: panel.querySelector("#pm-plink-product"),
+      creditsBar: panel.querySelector("#pm-credits"),
+      creditsText: panel.querySelector("#pm-credits-text"),
+      buyCredits: panel.querySelector("#pm-buy")
     };
+
+    // Hosted mode: show the server-side credit balance and a buy shortcut.
+    const HOSTED_STORE = "https://pinmate-store.pages.dev/";
+    async function refreshHostedCredits() {
+      try {
+        const pcfg = await new Promise((resolve) =>
+          chrome.runtime.sendMessage({ type: "PINMATE_GET_PROVIDER" }, resolve));
+        if (!pcfg || pcfg.provider !== "hosted" || !els.creditsBar) {
+          if (els.creditsBar) els.creditsBar.style.display = "none";
+          return;
+        }
+        const id = await new Promise((resolve) =>
+          chrome.runtime.sendMessage({ type: "PINMATE_HOSTED_IDENTITY" }, resolve));
+        if (!id || !id.ok) return;
+        const qs = new URLSearchParams();
+        if (id.email) qs.set("email", id.email);
+        if (id.device) qs.set("device", id.device);
+        const res = await fetch(HOSTED_STORE + "api/credits?" + qs.toString());
+        const data = await res.json();
+        if (!data.ok) return;
+        els.creditsBar.style.display = "flex";
+        els.creditsText.textContent = t("creditsLeft")
+          .replace("{n}", String(data.total)).replace("{d}", String(data.daily));
+      } catch (_) {}
+    }
+    if (els.buyCredits) {
+      els.buyCredits.addEventListener("click", () => window.open(HOSTED_STORE, "_blank", "noopener"));
+    }
+    void refreshHostedCredits();
+    setInterval(() => { void refreshHostedCredits(); }, 30000);
 
     // events
     els.btnGenerate.addEventListener("click", onGenerate);

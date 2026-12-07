@@ -17,7 +17,7 @@
  * Legacy shapes (flat provider/apiKey/apiBase/model, or provider slot with apiKeys[]) are
  * migrated into the canonical single-key slot on first read.
  */
-const PROVIDERS = Object.freeze(["siliconflow", "openai", "gemini", "custom", "ollama"]);
+const PROVIDERS = Object.freeze(["siliconflow", "openai", "gemini", "custom", "ollama", "hosted"]);
 
 // Anything pointing at the loopback interface is a local model server (Ollama /
 // LM Studio / llama.cpp): it authenticates nothing, so an empty key must never
@@ -70,6 +70,15 @@ const DEFAULT_PROVIDERS = Object.freeze({
     rotationMode: "manual",
     apiBase: "http://localhost:11434/v1",
     model: "qwen2.5vl:7b",
+  },
+  // Hosted mode: the relay holds the AI key and counts credits server-side.
+  hosted: {
+    apiKey: "hosted",
+    apiKeys: ["hosted"],
+    activeKeyIndex: 0,
+    rotationMode: "manual",
+    apiBase: "https://pinmate-store.pages.dev/api/generate",
+    model: "hosted",
   },
 });
 

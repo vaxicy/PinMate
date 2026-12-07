@@ -72,7 +72,8 @@ const AI = {
     ollama: [
       { id: "qwen2.5vl:7b" },
       { id: "__custom__" }
-    ]
+    ],
+    hosted: [{ id: "hosted" }]
   }),
 
   /** A cfg pointing at a local model server (Ollama / LM Studio)? */
@@ -149,13 +150,23 @@ const AI = {
     const send = async () => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + apiKey
+      };
+      if (cfg.provider === "hosted") {
+        // The relay identifies the user by the PayPal email cookie and a device id.
+        try {
+          const st = await new Promise((resolve) =>
+            chrome.storage.local.get(["pmHostedEmail", "pmHostedDevice"], resolve));
+          if (st.pmHostedEmail) headers["X-PM-Email"] = st.pmHostedEmail;
+          if (st.pmHostedDevice) headers["X-PM-Device"] = st.pmHostedDevice;
+        } catch (_) {}
+      }
       try {
         return await fetch(this._endpoint(cfg), {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + apiKey
-          },
+          headers,
           body: JSON.stringify(body),
           signal: controller.signal
         });

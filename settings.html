@@ -141,11 +141,16 @@
           <option value="gemini" data-i18n="providerGemini">Gemini</option>
           <option value="custom" data-i18n="providerCustom">Custom / OpenAI Compatible</option>
           <option value="ollama" data-i18n="providerOllama">Local (Ollama / LM Studio)</option>
+          <option value="hosted" data-i18n="hosted">PinMate Hosted (no API key)</option>
         </select>
       </div>
 
       <!-- Local model server: no API key, but Ollama must allow the extension's
            Origin, otherwise every request comes back 403. -->
+      <div class="field" id="hostedHint" style="display:none;">
+        <div class="hint" data-i18n="hostedHint">Credits are managed on pinmate-store.pages.dev.</div>
+      </div>
+
       <div class="field" id="ollamaHint" style="display:none;">
         <div class="hint" data-i18n="ollamaHint">Runs on your own machine — images never leave it. Start Ollama, then allow this extension once (PowerShell, then restart Ollama):</div>
         <code class="pm-code" data-i18n="ollamaOriginCmd">[Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS','*','User')</code>

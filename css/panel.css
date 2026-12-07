@@ -478,3 +478,30 @@
   cursor: pointer;
 }
 .pm-confirm-remember input { margin: 0; }
+
+/* Hosted credits bar at the bottom of the panel */
+.pm-credits {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #fff2f4;
+  border: 1px solid var(--pm-border);
+  font-size: 11px;
+  color: var(--pm-sub);
+}
+.pm-credits button {
+  flex: none;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: var(--pm-primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pm-credits button:hover { background: var(--pm-primary-hover); }

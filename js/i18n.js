@@ -8,6 +8,10 @@ const I18N = {
     aiReady: "AI Ready",
     aiNotConfigured: "API Key not set",
     aiLocalReady: "Local model · no API key",
+    hosted: "PinMate Hosted (no API key)",
+    hostedHint: "Credits are managed on pinmate-store.pages.dev. No API key needed — the panel shows your remaining credits.",
+    buyCredits: "Buy credits",
+    creditsLeft: "{n} credits left ({d} free today)",
 
     analyzeImage: "Analyze Image",
     generateContent: "Generate Content",
@@ -289,6 +293,10 @@ const I18N = {
     aiReady: "AI 就绪",
     aiNotConfigured: "未配置 API Key",
     aiLocalReady: "本地模型 · 无需 API Key",
+    hosted: "PinMate 托管（无需 API Key）",
+    hostedHint: "次数由 pinmate-store.pages.dev 管理，不用填 API Key；面板底部会显示剩余次数。",
+    buyCredits: "购买次数",
+    creditsLeft: "剩余 {n} 次（今日免费 {d}）",
 
     analyzeImage: "分析图片",
     generateContent: "生成内容",
