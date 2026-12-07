@@ -295,7 +295,7 @@ const I18N = {
     aiNotConfigured: "未配置 API Key",
     aiLocalReady: "本地模型 · 无需 API Key",
     hosted: "PinMate 托管（无需 API Key）",
-    hostedHint: "次数由 PinMate 托管账户管理，不用填 API Key；面板底部会显示剩余次数。",
+    hostedHint: "次数由 PinMate 管理，不用填 API Key；面板底部会显示剩余次数。",
     hostedConnectedCredits: "已连接 —— 剩余 {n} 次",
     buyCredits: "购买次数",
     creditsLeft: "剩余 {n} 次（今日免费 {d}）",
