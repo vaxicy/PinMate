@@ -1090,6 +1090,10 @@
     state.content = res.data;
     renderContent(); renderPlaceholder();
     notifyTruncated(res.data);
+    // Keep the panel balance exactly in sync with Settings: use the fresh
+    // number returned by the relay on this very request.
+    if (typeof res.data.credits === "number") applyHostedCredits(res.data.credits);
+    else void refreshHostedCredits();
     // Opt-in setting: put the fresh result straight into the form, so the user
     // does not have to click "Fill All" for every generation.
     if (state.autoFill) await autoFillGenerated();
@@ -1149,6 +1153,7 @@
     state.content = Object.assign({}, state.content, res.data);
     renderContent();
     notifyTruncated(res.data);
+    if (typeof res.data.credits === "number") applyHostedCredits(res.data.credits);
   }
 
   /**
@@ -2514,6 +2519,10 @@
 
         <div class="pm-placeholder" id="pm-placeholder" data-i18n="resultPlaceholder"></div>
       </div>
+      <div class="pm-credits" id="pm-credits" style="display:none;">
+        <span id="pm-credits-text"></span>
+        <button type="button" id="pm-buy" data-i18n="buyCredits"></button>
+      </div>
       <div class="pm-footer">
         <button class="pm-btn pm-btn-ghost" id="pm-settings" data-i18n="settings"></button>
         <div class="pm-lang">
@@ -2554,8 +2563,53 @@
       plinkClear: panel.querySelector("#pm-plink-clear"),
       plinkAll: panel.querySelector("#pm-plink-all"),
       plinkFill: panel.querySelector("#pm-plink-fill"),
-      plinkProduct: panel.querySelector("#pm-plink-product")
+      plinkProduct: panel.querySelector("#pm-plink-product"),
+      creditsBar: panel.querySelector("#pm-credits"),
+      creditsText: panel.querySelector("#pm-credits-text"),
+      buyCredits: panel.querySelector("#pm-buy")
     };
+
+    // Hosted balance — the SAME single number Settings shows. Refresh after
+    // every generation (see onGenerate) and on a short poll so a purchase in
+    // another tab shows up without reloading Pinterest.
+    const HOSTED_STORE = "https://pinmate-store.pages.dev/";
+    async function refreshHostedCredits() {
+      try {
+        const p = await new Promise((resolve) =>
+          chrome.runtime.sendMessage({ type: "PINMATE_GET_PROVIDER" }, resolve));
+        if (!p || p.provider !== "hosted") {
+          if (els.creditsBar) els.creditsBar.style.display = "none";
+          return;
+        }
+        const id = await new Promise((resolve) =>
+          chrome.runtime.sendMessage({ type: "PINMATE_HOSTED_IDENTITY" }, resolve));
+        if (!id || !id.ok) return;
+        const qs = new URLSearchParams();
+        if (id.email) qs.set("email", id.email);
+        if (id.device) qs.set("device", id.device);
+        const r = await fetch(HOSTED_STORE + "api/credits?" + qs.toString(),
+          { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        const d = await r.json();
+        if (!d.ok) return;
+        const n = Number(d.available != null ? d.available : d.total || 0);
+        applyHostedCredits(n);
+      } catch (_) {}
+    }
+    function applyHostedCredits(n) {
+      if (!els.creditsBar) return;
+      els.creditsBar.style.display = "flex";
+      els.creditsText.textContent = t("creditsLeft").replace("{n}", String(n));
+    }
+    if (els.buyCredits) {
+      els.buyCredits.addEventListener("click", () =>
+        window.open(HOSTED_STORE + "?lang=" + (CURRENT_LANG === "zh" ? "zh" : "en"),
+          "_blank", "noopener"));
+    }
+    void refreshHostedCredits();
+    setInterval(() => { void refreshHostedCredits(); }, 5000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void refreshHostedCredits();
+    });
 
     // events
     els.btnGenerate.addEventListener("click", onGenerate);

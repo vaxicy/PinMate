@@ -27,7 +27,7 @@ const I18N = {
     hostedEmpty: "No credits yet — buy credits to start.",
     invalidEmail: "Enter a valid email",
     buyCredits: "Buy credits",
-    creditsLeft: "{n} credits left ({d} free today)",
+    creditsLeft: "Available: {n} credits",
 
     analyzeImage: "Analyze Image",
     generateContent: "Generate Content",
@@ -328,7 +328,7 @@ const I18N = {
     hostedEmpty: "还没有次数 —— 购买后即可使用。",
     invalidEmail: "请填写有效邮箱",
     buyCredits: "购买次数",
-    creditsLeft: "剩余 {n} 次（今日免费 {d}）",
+    creditsLeft: "可用次数：{n}",
 
     analyzeImage: "分析图片",
     generateContent: "生成内容",
