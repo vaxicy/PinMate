@@ -32,7 +32,10 @@ tmp = tempfile.mkdtemp(prefix='pm_build_')
 work = os.path.join(tmp, 'PinMate')
 shutil.copytree(
     SRC, work,
-    ignore=shutil.ignore_patterns('.git', '.codebuddy', '*.zip', '__pycache__'),
+    # pinmate-store is the Cloudflare backend (moved inside this folder in
+    # 2026-12-08); it must NEVER be shipped inside the extension zip.
+    ignore=shutil.ignore_patterns('.git', '.codebuddy', '*.zip', '__pycache__',
+                                  'pinmate-store', 'pinmate-store/*'),
 )
 
 env = dict(os.environ)
