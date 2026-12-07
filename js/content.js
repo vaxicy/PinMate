@@ -1091,9 +1091,16 @@
     renderContent(); renderPlaceholder();
     notifyTruncated(res.data);
     // Keep the panel balance exactly in sync with Settings: use the fresh
-    // number returned by the relay on this very request.
-    if (typeof res.data.credits === "number") applyHostedCredits(res.data.credits);
-    else void refreshHostedCredits();
+    // number returned by the relay on this very request. refreshHostedCredits
+    // lives inside build(), so publish via a DOM event instead of calling it
+    // directly (calling it here threw a ReferenceError that aborted auto-fill).
+    if (typeof res.data.credits === "number") {
+      document.dispatchEvent(new CustomEvent("pinmate:credits", {
+        detail: { credits: res.data.credits }
+      }));
+    } else {
+      document.dispatchEvent(new CustomEvent("pinmate:credits-refresh"));
+    }
     // Opt-in setting: put the fresh result straight into the form, so the user
     // does not have to click "Fill All" for every generation.
     if (state.autoFill) await autoFillGenerated();
@@ -1153,7 +1160,11 @@
     state.content = Object.assign({}, state.content, res.data);
     renderContent();
     notifyTruncated(res.data);
-    if (typeof res.data.credits === "number") applyHostedCredits(res.data.credits);
+    if (typeof res.data.credits === "number") {
+      document.dispatchEvent(new CustomEvent("pinmate:credits", {
+        detail: { credits: res.data.credits }
+      }));
+    }
   }
 
   /**
@@ -2609,6 +2620,14 @@
     setInterval(() => { void refreshHostedCredits(); }, 5000);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) void refreshHostedCredits();
+    });
+    // onGenerate() lives outside build(): it publishes the fresh balance here.
+    document.addEventListener("pinmate:credits", (e) => {
+      const n = e && e.detail && e.detail.credits;
+      if (typeof n === "number") applyHostedCredits(n);
+    });
+    document.addEventListener("pinmate:credits-refresh", () => {
+      void refreshHostedCredits();
     });
 
     // events
