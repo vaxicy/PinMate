@@ -55,6 +55,13 @@ export async function onRequestPost(ctx) {
     });
     if (!upstream.ok) {
       const detail = (await upstream.text()).slice(0, 300);
+      if (upstream.status === 429) {
+        // SiliconFlow RPM/TPM limit — tell the user to retry shortly instead
+        // of a misleading "check your API key" error. No credit is deducted.
+        return json({ error: 'rate_limited_upstream', status: 429,
+          message: 'AI service is busy — please wait a moment and try again.',
+          messageZh: 'AI 服务繁忙，请稍等片刻再试。' }, 429);
+      }
       return json({ error: 'upstream_error', status: upstream.status, detail }, 502);
     }
     const data = await upstream.json();

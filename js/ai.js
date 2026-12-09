@@ -237,8 +237,9 @@ const AI = {
       throw e;
     }
     if (resp.status === 429) {
-      const e = new Error("QUOTA_EXHAUSTED");
-      e.code = "QUOTA_EXHAUSTED";
+      // Hosted relay 429 = upstream AI busy (temporary); BYO-Key 429 = quota.
+      const e = new Error("RATE_LIMITED");
+      e.code = (cfg && cfg.provider === "hosted") ? "BUSY" : "QUOTA_EXHAUSTED";
       e.status = 429;
       e._failoverEligible = true;
       throw e;
@@ -1013,6 +1014,7 @@ const AI = {
     if (err.code === "NO_API_KEY") return "errNoApiKey";
     if (err.code === "AUTH") return "errAuth";
     if (err.code === "QUOTA_EXHAUSTED") return "errQuotaExhausted";
+    if (err.code === "BUSY") return "errBusy";
     if (err.code === "ALL_KEYS_FAILED") return "errAllKeysFailed";
     if (err.code === "BAD_URL") return "errBadUrl";
     if (err.code === "NETWORK") return "errNetwork";
