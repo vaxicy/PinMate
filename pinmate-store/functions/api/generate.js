@@ -43,22 +43,41 @@ export async function onRequestPost(ctx) {
 
     // Forward the OpenAI-compatible payload with the configured hosted model.
     const model = env.SILICONFLOW_VISION_MODEL || 'Qwen/Qwen2.5-VL-7B-Instruct';
-    const upstream = await fetch((env.SILICONFLOW_BASE || 'https://api.siliconflow.cn/v1') + '/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey },
-      body: JSON.stringify({
-        model,
-        messages: body.messages,
-        temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
-        max_tokens: body.max_tokens || 900,
-      }),
+    const payload = JSON.stringify({
+      model,
+      messages: body.messages,
+      temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
+      max_tokens: body.max_tokens || 900,
     });
+    const endpoint = (env.SILICONFLOW_BASE || 'https://api.siliconflow.cn/v1') + '/chat/completions';
+    // Primary key + optional fallback. Cloudflare's shared egress IP can hit
+    // SiliconFlow's per-IP RPM on one key while the other key still has quota.
+    const keys = [apiKey];
+    const fallback = String(env.SILICONFLOW_API_KEY_FALLBACK || '').trim();
+    if (fallback && fallback !== apiKey) keys.push(fallback);
+    const callWith = (key) => fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: payload,
+    });
+
+    let upstream = await callWith(keys[0]);
+    // On 429: try the fallback key immediately, then one short retry per key.
+    for (let k = 1; k < keys.length && upstream.status === 429; k++) {
+      upstream = await callWith(keys[k]);
+    }
+    for (let attempt = 0; attempt < 2 && upstream.status === 429; attempt++) {
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+      for (let k = 0; k < keys.length && upstream.status === 429; k++) {
+        upstream = await callWith(keys[k]);
+      }
+    }
     if (!upstream.ok) {
       const detail = (await upstream.text()).slice(0, 300);
       if (upstream.status === 429) {
         // SiliconFlow RPM/TPM limit — tell the user to retry shortly instead
         // of a misleading "check your API key" error. No credit is deducted.
-        return json({ error: 'rate_limited_upstream', status: 429,
+        return json({ error: 'rate_limited_upstream', status: 429, detail,
           message: 'AI service is busy — please wait a moment and try again.',
           messageZh: 'AI 服务繁忙，请稍等片刻再试。' }, 429);
       }
