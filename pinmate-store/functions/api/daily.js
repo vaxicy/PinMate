@@ -1,4 +1,4 @@
-// POST /api/daily — claim today's 2 free credits (only after the 5 trial are gone).
+// POST /api/daily — claim today's free credit (only after the 5 trial are gone).
 import { DB } from '../../lib/db.js';
 import { json, sanitizeEmail, sanitizeDevice } from '../../lib/models.js';
 

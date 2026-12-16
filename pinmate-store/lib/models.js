@@ -8,7 +8,7 @@ export const PACKS = Object.freeze({
 });
 
 export const FREE_SIGNUP = 5;
-export const FREE_DAILY = 2;
+export const FREE_DAILY = 1;
 export const CNY_PER_USD = 7.2;      // accounting estimate only
 export const CNY_PER_TOKEN = 0.05 / 1000000 / CNY_PER_USD * 7.2; // placeholder, see below
 // Qwen3-Omni-30B-A3B-Captioner — measured from the user's own SiliconFlow bill:

@@ -4,8 +4,8 @@
 //   - a fresh account has 5 trial credits, stored directly in `credits`
 //   - a purchase ADDS N credits to that same balance (5 + 300 = 305)
 //   - only ONE pool is ever deducted — no more split pools / double deductions
-//   - the daily 2 free credits are NOT automatic: after the trial is used up,
-//     the user presses "claim today's 2 free" once per day (UTC+8).
+//   - the daily free credit is NOT automatic: after the trial is used up,
+//     the user presses "claim today's free credit" once per day (UTC+8).
 //
 // The old signup_bonus_left / daily_free_left columns are kept in the D1 table
 // for backward compatibility but are no longer read or deducted anywhere.
